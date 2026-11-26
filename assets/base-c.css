@@ -1,0 +1,133 @@
+/* style c — 흰 에디토리얼 + 스티커 (재료: 잡지 종이·검은 괘선·스티커) */
+:root{--bg:#FFFFFF;--ink:#111111;--sub:#5A5A5A;--acc:#FF4D2E;--rule:#111}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+.card{position:relative;width:1080px;height:1350px;overflow:hidden;padding:84px 88px;display:flex;flex-direction:column}
+.orn{position:absolute;inset:0;pointer-events:none;z-index:0}
+.orn i{position:absolute;display:block}
+.top,.head,.items,.rows,.frame,.phone,.stack,.chips,.foot,.brandbox{position:relative;z-index:2}
+.top{display:flex;justify-content:space-between;align-items:center}
+.head{margin-top:64px}
+.kicker:empty,.lead:empty,.foot:empty,.url:empty,.btn:empty{display:none}
+.foot{position:absolute;left:88px;right:88px;bottom:70px}
+.frame,.phone{overflow:hidden}
+.frame img,.phone img{width:100%;height:100%;object-fit:cover;display:block}
+.empty{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:32px;opacity:.5}
+/* 장면별 기본 자리 */
+.s-hook .head{margin-top:auto;margin-bottom:150px}
+.s-shot .frame{margin-top:48px;height:640px}
+.s-shot .chips{margin-top:28px}
+.s-intro .phone{position:absolute;left:88px;bottom:120px;width:430px;height:560px}
+.s-intro .frame{position:absolute;left:88px;right:88px;bottom:120px;height:540px}
+.s-intro .chips{position:absolute;right:88px;bottom:170px;width:420px;flex-direction:column;align-items:flex-end}
+.s-intro .frame ~ .chips{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:18px}
+.stack{display:flex;gap:24px;margin-top:48px;height:640px}
+.stack .frame{flex:1;margin:0;height:100%;position:relative}
+.tag{position:absolute;left:16px;bottom:16px}
+.rows{margin-top:56px;display:flex;flex-direction:column;gap:22px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.row>div{display:flex;align-items:center;gap:18px;font-size:34px;line-height:1.35;padding:30px 30px;min-height:150px}
+.items{margin-top:52px;display:flex;flex-direction:column;gap:22px}
+.item{display:flex;gap:30px;align-items:flex-start}
+.item .t{font-size:40px;line-height:1.3}
+.item .d{font-size:30px;line-height:1.5;margin-top:6px}
+.s-cta .head{margin-top:auto;margin-bottom:auto}
+.btn{display:inline-block;margin-top:52px;font-size:40px;padding:28px 52px}
+.url{margin-top:26px;font-size:30px}
+.brandbox{position:absolute;left:88px;right:88px;bottom:70px;display:flex;flex-direction:column;gap:10px}
+.brandbox .n{white-space:nowrap}
+.brandbox .n{font-size:40px}.brandbox .n small{font-size:28px;margin-left:8px}
+.brandbox .s{font-size:28px}
+.s-cta .foot{display:none}
+.card{background:var(--bg);color:var(--ink);font-family:'Pretendard',sans-serif;border-top:22px solid var(--ink)}
+.card.dark{background:var(--ink);color:#fff}
+.card.blue{background:var(--acc);color:#fff}
+.burst{right:-70px;top:150px;width:300px;height:300px;background:var(--acc);clip-path:polygon(50% 0,61% 32%,95% 18%,72% 47%,100% 62%,66% 66%,75% 100%,50% 76%,25% 100%,34% 66%,0 62%,28% 47%,5% 18%,39% 32%);opacity:0;transform:rotate(12deg)}
+.s-hook .burst,.s-cta .burst{opacity:1}
+.blue .burst{background:var(--ink)}
+.top{font-size:26px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-bottom:3px solid currentColor;padding-bottom:20px}
+.logo{font-family:'Gmarket Sans TTF',sans-serif}
+.page{font-family:'Gmarket Sans TTF',sans-serif}
+.kicker{display:inline-block;font-size:30px;font-weight:800;padding:10px 22px;border:3px solid currentColor;border-radius:999px;transform:rotate(-2deg);margin-bottom:34px;background:var(--bg);color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.dark .kicker{box-shadow:5px 5px 0 var(--acc)}
+.blue .kicker{box-shadow:5px 5px 0 var(--ink)}
+h1{font-family:'Gmarket Sans TTF',sans-serif;font-weight:700;font-size:116px;line-height:1.12;letter-spacing:-.03em;word-break:keep-all}
+h2{font-family:'Gmarket Sans TTF',sans-serif;font-weight:700;font-size:80px;line-height:1.15;letter-spacing:-.03em;word-break:keep-all}
+.lead{font-size:38px;line-height:1.55;margin-top:30px;color:var(--sub);word-break:keep-all}
+.dark .lead,.blue .lead{color:rgba(255,255,255,.85)}
+.hl{background:linear-gradient(transparent 58%,var(--acc) 58%)}
+.blue .hl{background:linear-gradient(transparent 58%,var(--ink) 58%)}
+.kw{color:var(--acc)}
+.blue .kw{color:var(--ink)}
+.foot{font-size:28px;font-weight:600;border-top:3px solid currentColor;padding-top:20px}
+.frame,.phone{background:#fff;border:12px solid #fff;outline:3px solid var(--ink);box-shadow:14px 14px 0 var(--ink);transform:rotate(-1.5deg)}
+.phone{border-radius:40px;outline-offset:0;transform:rotate(-3deg)}
+.chip{font-size:30px;font-weight:800;padding:16px 28px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+.chip:nth-child(odd){transform:rotate(-2deg)}.chip:nth-child(even){transform:rotate(2deg)}
+.chip.y{background:var(--acc);color:#fff}
+.tag{font-size:24px;font-weight:800;background:var(--ink);color:#fff;padding:6px 14px}
+.row .no{border:3px solid var(--ink);color:var(--sub);text-decoration:line-through;text-decoration-color:var(--acc);text-decoration-thickness:3px}
+.row .ok{background:var(--ink);color:#fff;font-weight:700;box-shadow:8px 8px 0 var(--acc)}
+.row .ic{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid currentColor;position:relative}
+.row .no .ic::before,.row .no .ic::after{content:'';position:absolute;left:8px;right:8px;top:17px;height:4px;background:var(--acc);transform:rotate(45deg)}
+.row .no .ic::after{transform:rotate(-45deg)}
+.row .ok .ic{background:var(--acc);border-color:var(--acc)}
+.row .ok .ic::before{content:'';position:absolute;left:12px;top:7px;width:10px;height:20px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(45deg)}
+.item{border-top:3px solid var(--ink);padding-top:24px}
+.item .ic{flex:none;width:86px;height:86px;border-radius:50%;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:'Gmarket Sans TTF',sans-serif;font-weight:700;font-size:34px}
+.item:first-child .ic{background:var(--acc);border-color:var(--acc);color:#fff}
+.item .t{font-weight:800}
+.item .d{color:var(--sub)}
+.btn{font-family:'Gmarket Sans TTF',sans-serif;font-weight:700;background:#fff;color:var(--ink);border:4px solid var(--ink);box-shadow:10px 10px 0 var(--ink);transform:rotate(-1.5deg)}
+.url{font-weight:700;text-decoration:underline;text-underline-offset:8px}
+.brandbox{border-top:3px solid currentColor;padding-top:22px}
+.brandbox .n{font-family:'Gmarket Sans TTF',sans-serif;font-weight:700}
+
+/* ── 2차: 잡지식 배치 (목록=큰 숫자 칼럼, 비교=이전/이제 두 칸 + 화살표) ── */
+.items{gap:0;margin-top:44px}
+.item{display:grid;grid-template-columns:120px 1fr;gap:28px;align-items:start;border-top:3px solid var(--ink);padding:22px 0 20px}
+.item:last-child{border-bottom:3px solid var(--ink)}
+.item .ic{width:auto;height:auto;border:0;border-radius:0;background:none!important;justify-content:flex-start;font-size:96px;line-height:.9;color:transparent;-webkit-text-stroke:3px var(--ink);letter-spacing:-.04em}
+.item:first-child .ic{color:var(--acc);-webkit-text-stroke:0}
+.item .t{font-size:44px;line-height:1.25;font-weight:800;word-break:keep-all}
+.item .d{font-size:30px;line-height:1.45;margin-top:8px;word-break:keep-all}
+.dark .item,.blue .item{border-color:#fff}.dark .item .ic,.blue .item .ic{-webkit-text-stroke-color:#fff}
+.rows{gap:0;margin-top:40px}
+.rhead{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-bottom:18px}
+.rhead span{justify-self:start;font-family:'Gmarket Sans TTF',sans-serif;font-weight:700;font-size:30px;padding:10px 24px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);transform:rotate(-2deg);background:#fff;color:var(--ink)}
+.rhead span:last-child{background:var(--acc);color:#fff;transform:rotate(2deg)}
+.row{grid-template-columns:1fr 1fr;gap:80px;position:relative;border-top:3px dashed var(--ink)}
+.row:last-child{border-bottom:3px dashed var(--ink)}
+.row::after{content:'';position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:solid var(--acc);border-width:7px 7px 0 0;transform:rotate(45deg)}
+.row>div{min-height:0;padding:30px 0;border:0!important;background:none!important;box-shadow:none!important;align-items:flex-start;font-size:34px;line-height:1.4;word-break:keep-all}
+.row .ic{display:none}
+.row .no{color:var(--sub);text-decoration:line-through;text-decoration-color:var(--acc);text-decoration-thickness:3px}
+.row .ok{color:var(--ink);font-weight:800}
+.row>div{font-size:38px;padding:44px 0}
+/* 3차: 사진 스티커 — 폴라로이드를 오른쪽 위에 비스듬히 붙이고, 글은 그 아래(겹치지 않게) */
+.photo{position:absolute;z-index:1;right:96px;top:150px;width:430px;height:440px;background:#fff;padding:16px 16px 58px;transform:rotate(4deg);box-shadow:0 30px 60px -24px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.06)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo::before{content:'';position:absolute;top:-24px;left:50%;width:160px;height:46px;transform:translateX(-50%) rotate(-6deg);background:rgba(255,214,90,.82);box-shadow:0 2px 0 rgba(0,0,0,.05)}
+.photo .credit{position:absolute;left:20px;bottom:18px;font-size:17px;color:#8a8a8a}
+.has-photo .head{position:relative;z-index:3}
+.has-photo h1{font-size:92px;line-height:1.14}
+.has-photo.s-hook .head{margin-bottom:96px}
+.has-photo.s-cta .head{margin-top:auto;margin-bottom:190px}
+.has-photo .burst{right:-60px;top:110px;width:240px;height:240px}
+.has-photo .foot{position:relative;z-index:3}
+/* 4차: 비교·목록 카드 — 작은 폴라로이드를 제목 오른쪽에 */
+.has-photo.s-list .photo,.has-photo.s-compare .photo{top:160px;right:92px;width:300px;height:290px;padding:12px 12px 44px;transform:rotate(5deg)}
+.has-photo.s-list .photo::before,.has-photo.s-compare .photo::before{width:120px;height:36px;top:-18px}
+.has-photo.s-list .photo .credit,.has-photo.s-compare .photo .credit{font-size:14px;bottom:12px;left:14px}
+.has-photo.s-list .burst,.has-photo.s-compare .burst{display:none}
+.has-photo.s-list .head,.has-photo.s-compare .head{padding-right:330px}
+.has-photo.s-list .items,.has-photo.s-compare .rows{position:relative;z-index:3}
+
+
+/* AI 그림: 오려 붙인 프롬프트 입력창 스티커 (별 대신) */
+.ai-prompt{right:40px;top:150px;width:470px;height:343px;transform:rotate(5deg);opacity:0;--sh:#FF4D2E;--sp:#FFD43B}
+.ai-prompt svg{width:100%;height:100%;display:block}
+.s-hook .ai-prompt,.s-cta .ai-prompt{opacity:1}
+.s-cta .ai-prompt{--sh:#111;--sp:#fff;top:120px}
+.has-photo .ai-prompt{width:330px;height:241px;right:50px;top:110px}

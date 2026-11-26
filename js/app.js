@@ -1,12 +1,15 @@
 // 카드뉴스 편집기 — 화면 동작 전부
-import { loadAssets, buildCardHtml, setImageResolver, EL, slotsOf, imgUrl, TYPES, TYPE_LABEL } from './render.js';
+import { OLD_CHAR, loadAssets, buildCardHtml, setImageResolver, EL, slotsOf, imgUrl, TYPES, TYPE_LABEL, STYLES, STYLE_NAME } from './render.js';
+import { saveDraft, loadDraft, listVersions, saveVersion, deleteVersion } from './store.js';
+import { clean, lite, embeddedImages, diffDecks, buildMarkdown, summaryLines, stamp } from './revision.js';
+const CHAR_NAMES = ['base', 'laptop', 'cheer', 'cool', 'excited', 'megaphone', 'thumbs', 'heart', 'wave', 'run', 'mad', 'confused', 'hero', 'surprised', 'sleep', 'dizzy', 'cry', 'back']; // 새 상어 18종(슬라이드와 같은 그림)
 
 const $ = (s, r = document) => r.querySelector(s);
-const KEY = 'card-news-editor:deck:v1';
 const H2I = 'https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js';
 
 let deck = { style: 'b', brand: 'AKLABS', cards: [] };
 let sel = 0;
+let orig = null; // 불러온 시점의 덱(이미지는 표식으로 줄인 사본). 'Claude에게 보내기'가 달라진 곳을 찾는 기준
 
 /* ---------- 저장 / 알림 ---------- */
 function toast(msg, ms = 2200) {
@@ -16,11 +19,22 @@ function toast(msg, ms = 2200) {
   clearTimeout(toast.t);
   toast.t = setTimeout(() => t.classList.remove('on'), ms);
 }
-const serialize = () => JSON.stringify({ deck, sel });
+// 초안은 IndexedDB에 저장한다(이미지가 든 덱도 들어간다). 글자를 칠 때 매번 쓰지 않도록 0.3초 멈추면 한 번만 쓴다.
+let draftTimer, saveWarned = false, verDirty = false, deckName = '이름 없음';
+async function flushDraft() {
+  clearTimeout(draftTimer);
+  const ok = await saveDraft({ deck, sel, orig });
+  $('#autosv').textContent = ok ? `자동 저장 ${new Date().toTimeString().slice(0, 5)}` : '저장 실패';
+  if (!ok && !saveWarned) { saveWarned = true; toast('브라우저에 저장하지 못했어요. deck.json 저장을 눌러 백업하세요.'); }
+}
+function saveDraftSoon() { clearTimeout(draftTimer); draftTimer = setTimeout(flushDraft, 300); }
 function persist() {
-  try { localStorage.setItem(KEY, serialize()); } catch { toast('브라우저 저장 공간이 가득 찼어요. deck.json 저장을 눌러 백업하세요.'); }
+  verDirty = true;
+  saveDraftSoon();
   snap();
 }
+addEventListener('pagehide', flushDraft);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushDraft(); });
 const card = () => deck.cards[sel];
 
 /* ---------- 되돌리기 / 다시 실행 ---------- */
@@ -53,7 +67,7 @@ function goHist(d) {
   hi = n;
   deck = JSON.parse(hist[hi].d);
   sel = Math.min(hist[hi].sel, deck.cards.length - 1);
-  try { localStorage.setItem(KEY, serialize()); } catch { /* 용량 부족이면 저장만 건너뜀 */ }
+  saveDraftSoon();
   syncSeg();
   renderList();
   select(sel, false);
@@ -99,6 +113,7 @@ function fit() {
   v.style.height = 1350 * s + 'px';
   $('#preview').style.transform = `scale(${s})`;
   fit.s = s;
+  if (typeof updateSafe === 'function') updateSafe();
   if (typeof updateBox === 'function') updateBox();
 }
 fit.s = 0.5;
@@ -170,6 +185,47 @@ function clampIn(k, el, st) {
     applyLive(k, el, st);
   }
 }
+/* 안전 영역 표시 + 끌 때 달라붙는 가이드선 */
+const SAFE = 80, SNAP = 8; // 카드 px
+const safeBox = $('#safe'), guideBox = $('#guides');
+const SAFE_KEY = 'card-news-editor:safe';
+function updateSafe() {
+  const s = fit.s;
+  Object.assign(safeBox.style, { left: SAFE * s + 'px', top: SAFE * s + 'px', width: (1080 - 2 * SAFE) * s + 'px', height: (1350 - 2 * SAFE) * s + 'px' });
+}
+try { $('#chk-safe').checked = localStorage.getItem(SAFE_KEY) === '1'; } catch { /* 저장소를 못 쓰면 꺼진 채로 */ }
+safeBox.hidden = !$('#chk-safe').checked;
+$('#chk-safe').onchange = (ev) => {
+  safeBox.hidden = !ev.target.checked;
+  try { localStorage.setItem(SAFE_KEY, ev.target.checked ? '1' : '0'); } catch { /* 무시 */ }
+};
+function showGuides(xs, ys) {
+  const s = fit.s;
+  guideBox.innerHTML = xs.map((x) => `<i class="v" style="left:${x * s}px"></i>`).join('') + ys.map((y) => `<i class="h" style="top:${y * s}px"></i>`).join('');
+}
+// 옮기는 요소의 왼·가운데·오른쪽(위·가운데·아래)을 카드 가운데·안전선·다른 요소의 같은 선에 맞춘다
+function snapMove(k, el, st) {
+  const r = el.getBoundingClientRect();
+  const tx = [0, SAFE, 540, 1080 - SAFE, 1080], ty = [0, SAFE, 675, 1350 - SAFE, 1350];
+  for (const o of pdoc().querySelectorAll('[data-el]')) {
+    if (o === el) continue;
+    const b = o.getBoundingClientRect();
+    if (!b.width || !b.height) continue;
+    tx.push(b.left, b.left + b.width / 2, b.right);
+    ty.push(b.top, b.top + b.height / 2, b.bottom);
+  }
+  const best = (pts, tg) => {
+    let m = null;
+    for (const p of pts) for (const t of tg) { const d = t - p; if (Math.abs(d) <= SNAP && (!m || Math.abs(d) < Math.abs(m.d))) m = { d, line: t }; }
+    return m;
+  };
+  const mx = best([r.left, r.left + r.width / 2, r.right], tx), my = best([r.top, r.top + r.height / 2, r.bottom], ty);
+  if (mx) st.x += mx.d;
+  if (my) st.y += my.d;
+  if (mx || my) applyLive(k, el, st);
+  showGuides(mx ? [mx.line] : [], my ? [my.line] : []);
+}
+
 function updateBox() {
   const el = elOf(selKey);
   if (!el) { box.hidden = true; return; }
@@ -219,10 +275,12 @@ function onDown(e) {
     moved = true;
     st.x = st0.x + dx; st.y = st0.y + dy;
     applyLive(k, el, st);
+    if (ev.altKey) showGuides([], []); else snapMove(k, el, st);
     clampIn(k, el, st);
     updateBox();
   };
   const up = () => {
+    showGuides([], []);
     el.removeEventListener('pointermove', move);
     el.removeEventListener('pointerup', up);
     if (moved) commit();
@@ -428,7 +486,9 @@ function renderPanel() {
       <button data-act="del" ${deck.cards.length < 2 ? 'disabled' : ''}>삭제</button>
     </div>
     <div class="toolrow"><select id="newtype" aria-label="새 카드 종류">${TYPES[deck.style].map((t) => `<option value="${t}">${TYPE_LABEL[t] || t}</option>`).join('')}</select><button data-act="add">+ 새 카드 추가</button></div>
-    <label>종류</label><select data-type>${TYPES[deck.style].map((t) => `<option value="${t}" ${t === c.type ? 'selected' : ''}>${TYPE_LABEL[t] || t}</option>`).join('')}</select>`;
+    <label>종류</label><select data-type>${TYPES[deck.style].map((t) => `<option value="${t}" ${t === c.type ? 'selected' : ''}>${TYPE_LABEL[t] || t}</option>`).join('')}</select>
+    <label>Claude에게 재작성 요청 (선택)</label><textarea class="memo" data-k="_memo" rows="2" placeholder="예: 더 쉬운 말로, 예시 추가">${e(c._memo)}</textarea>
+    <div class="toolrow"><button data-act="send-one">이 카드만 Claude에게 보내기</button></div>`;
   if (s.has('kicker')) h += field('윗줄(kicker)', 'kicker');
   if (s.has('title')) h += field('제목  (*노랑 강조* ~포인트색~)', 'title', { area: true, rows: 3 });
   if (s.has('sub')) h += field('설명', 'sub', { area: true, rows: 3 });
@@ -439,7 +499,7 @@ function renderPanel() {
   if (s.has('char')) {
     h += `<h3>캐릭터</h3><div class="chars">
       <button data-char="" aria-pressed="${!c.char}" title="없음">✕</button>
-      ${Array.from({ length: 12 }, (_, i) => `<button data-char="st${i + 1}" aria-pressed="${c.char === 'st' + (i + 1)}"><img src="assets/characters/st${i + 1}.png" alt="캐릭터 ${i + 1}"></button>`).join('')}
+      ${CHAR_NAMES.map((n) => `<button data-char="${n}" aria-pressed="${(OLD_CHAR[c.char] || c.char) === n}"><img src="assets/characters/${n}.png" alt="상어 ${n}"></button>`).join('')}
     </div>`;
   }
   if (s.has('bubble')) h += field('말풍선', 'bubble', { area: true, rows: 2 });
@@ -528,8 +588,11 @@ panel.addEventListener('click', (ev) => {
     [deck.cards[sel], deck.cards[j]] = [deck.cards[j], deck.cards[sel]];
     sel = j;
     renderList(); select(sel);
+  } else if (b.dataset.act === 'send-one') {
+    sendToClaude(true);
   } else if (b.dataset.act === 'dup') {
     deck.cards.splice(sel + 1, 0, JSON.parse(JSON.stringify(c)));
+    delete deck.cards[sel + 1]._memo;
     renderList(); select(sel + 1);
   } else if (b.dataset.act === 'del') {
     if (!confirm(`${sel + 1}번 카드를 삭제할까요? (되돌리기로 살릴 수 있어요)`)) return;
@@ -576,16 +639,19 @@ $('#file-img').addEventListener('change', async (ev) => {
   } catch { toast('이미지를 읽지 못했어요'); }
 });
 
-/* ---------- 스타일 A/B 전환 ---------- */
+/* ---------- 스타일 전환 (a ↔ b~g) ---------- */
 const MAP = {
   ab: { cover: 'hook', shot: 'shot', list: 'list', step: 'list', stat: 'intro', cta: 'cta' },
   ba: { hook: 'cover', intro: 'cover', shot: 'shot', compare: 'list', list: 'list', cta: 'cta' },
 };
 function setStyle(s) {
-  if (s === deck.style) return;
-  const m = s === 'b' ? MAP.ab : MAP.ba;
+  if (s === deck.style || !STYLES.includes(s)) return;
+  // b~g끼리는 같은 장면을 쓰니 종류는 그대로 두고 모양만 바꾼다. a와 오갈 때만 카드 종류를 바꿔 끼운다
+  const kit = (x) => x !== 'a';
+  if (kit(s) && kit(deck.style)) { deck.style = s; syncSeg(); renderList(); select(Math.min(sel, deck.cards.length - 1)); return; }
+  const m = kit(s) ? MAP.ab : MAP.ba;
   deck.cards.forEach((c) => {
-    if (s === 'b' && c.steps && !c.items) c.items = c.steps;
+    if (kit(s) && c.steps && !c.items) c.items = c.steps;
     if (s === 'a' && c.rows && !c.items) c.items = c.rows.map((r) => ({ t: r.ok, d: r.no }));
     c.type = m[c.type] || TYPES[s][0];
   });
@@ -594,14 +660,23 @@ function setStyle(s) {
   renderList();
   select(Math.min(sel, deck.cards.length - 1));
 }
-function syncSeg() {
-  document.querySelectorAll('.seg button[data-style]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.style === deck.style)));
-}
-document.querySelectorAll('.seg button[data-style]').forEach((b) => (b.onclick = () => setStyle(b.dataset.style)));
+const styleSel = $('#style-sel');
+styleSel.innerHTML = STYLES.map((k) => `<option value="${k}">${k.toUpperCase()} · ${STYLE_NAME[k]}</option>`).join('');
+function syncSeg() { styleSel.value = deck.style; }
+styleSel.onchange = () => setStyle(styleSel.value);
 
 /* ---------- 불러오기 / 저장 (deck.json) ---------- */
+// 불러온 덱을 기준(원본)으로 삼는다. 카드마다 원본 번호(_o)를 붙여 두면 순서 이동·삭제·복제를 알아볼 수 있다
+function setOrig(d) {
+  d.cards.forEach((c, i) => { c._o = i; });
+  orig = lite(clean(d));
+  saveDraftSoon();
+}
 function setDeck(d, note) {
+  setOrig(d);
   deck = d;
+  deckName = dirH ? dirH.name : '이름 없음';
+  verDirty = false;
   sel = 0;
   syncSeg();
   renderList();
@@ -620,7 +695,7 @@ $('#file-deck').addEventListener('change', async (ev) => {
   try {
     const d = JSON.parse(await f.text());
     if (!Array.isArray(d.cards)) throw 0;
-    d.style = d.style === 'a' ? 'a' : 'b';
+    d.style = STYLES.includes(d.style) ? d.style : 'b';
     const srcs = d.cards.flatMap((c) => [c?.image, ...(c?.images || []).map((im) => im?.src)]).filter(Boolean);
     const missing = srcs.filter((s) => !/^(data:|blob:|https?:)/.test(s)).length;
     if (missing) {
@@ -637,7 +712,7 @@ function download(href, name) {
   a.click();
 }
 $('#btn-export').onclick = () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(deck, null, 2)], { type: 'application/json' }));
+  const url = URL.createObjectURL(new Blob([JSON.stringify(clean(deck), null, 2)], { type: 'application/json' }));
   download(url, 'deck.json');
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast('deck.json을 저장했어요 (이미지는 파일 안에 포함돼요)');
@@ -667,7 +742,7 @@ $('#btn-folder').onclick = async () => {
     let d;
     try { d = JSON.parse(await (await (await dir.getFileHandle('deck.json')).getFile()).text()); } catch { toast('이 폴더에 deck.json이 없어요'); return; }
     if (!Array.isArray(d.cards)) { toast('deck.json 형식이 아니에요'); return; }
-    d.style = d.style === 'a' ? 'a' : 'b';
+    d.style = STYLES.includes(d.style) ? d.style : 'b';
     blobs.forEach((u) => URL.revokeObjectURL(u));
     blobs.clear();
     for (const p of imagePaths(d)) {
@@ -703,11 +778,12 @@ $('#btn-fsave').onclick = async () => {
     }
     persist();
     try { await writeFileH(dirH, 'deck.json.bak', await (await (await getFileH(dirH, 'deck.json')).getFile()).text()); } catch { /* 첫 저장이면 백업 없음 */ }
-    await writeFileH(dirH, 'deck.json', JSON.stringify(deck, null, 2));
+    await writeFileH(dirH, 'deck.json', JSON.stringify(clean(deck), null, 2));
     for (let i = 0; i < deck.cards.length; i++) {
       toast(`폴더에 저장 중… ${i + 1}/${deck.cards.length}`);
       await writeFileH(dirH, `out/${pad(i + 1)}-${deck.cards[i].type}.png`, await (await fetch(await cardToPng(i))).blob());
     }
+    snapNow({ kind: 'manual', label: '폴더 저장' });
     toast(`${dirH.name} 폴더에 deck.json과 out/ PNG를 저장했어요`);
   } catch (err) {
     toast(err?.message?.includes('로드 실패') ? err.message : '폴더에 저장하지 못했어요');
@@ -768,9 +844,38 @@ function newCard(type) {
 $('#btn-new').onclick = () => {
   if (!confirm('새 덱을 시작할까요? 지금 내용은 되돌리기로 살릴 수 있어요.')) return;
   deck = { style: deck.style, brand: deck.brand || 'AKLABS', cards: [newCard(TYPES[deck.style][0])] };
+  setOrig(deck);
   sel = 0;
   renderList(); select(0);
 };
+
+/* ---------- Claude에게 보내기: 지시문을 클립보드에 한 번에 복사 ---------- */
+const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+async function sendToClaude(only = false) {
+  const full = lite(deck);
+  let o = orig, d1 = full, label = '';
+  if (only) {
+    const c = full.cards[sel];
+    o = { ...orig, cards: c._o != null && orig.cards[c._o] ? [orig.cards[c._o]] : [] };
+    d1 = { ...full, cards: [{ ...c, _o: o.cards.length ? 0 : undefined }] };
+    label = `${sel + 1}번 카드(${TYPE_LABEL[c.type] || c.type})`;
+  }
+  const d = diffDecks(o, d1, (c) => sameJson(c, newCard(c.type)));
+  const n = d.count;
+  if (!only && !n.deleted && !n.added && !n.moved && !n.edited && !n.memo && !d.styleChanged
+    && !confirm('원본과 달라진 곳이 없어요. 그래도 지시문을 복사할까요?')) return;
+  const st = stamp();
+  const md = buildMarkdown(d, {
+    deckName: only ? `card-${sel + 1}-${st}.json` : 'deck.json',
+    deckJson: JSON.stringify(clean(d1), null, 1),
+    only: label, imgCards: [...new Set(embeddedImages(full))], styleFrom: orig.style || 'b', styleTo: deck.style,
+  });
+  const ok = await navigator.clipboard.writeText(md).then(() => true, () => false);
+  if (!ok) { $('#copy-text').value = md; $('#dlg-copy').showModal(); $('#copy-text').select(); toast('자동 복사에 실패했어요. 열린 창에서 직접 복사해 주세요', 5000); }
+  else toast(only ? `${label}만 복사했어요 — Claude Code에 붙여 넣으세요` : `지시문을 복사했어요 — Claude Code에 붙여 넣으세요 · ${summaryLines(d).join(' · ')}`, 5000);
+}
+$('#btn-send').onclick = () => sendToClaude(false);
+$('#btn-copy-close').onclick = () => $('#dlg-copy').close();
 
 /* ---------- zip 저장 ---------- */
 const JSZIP = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
@@ -789,7 +894,7 @@ $('#btn-zip').onclick = async () => {
       toast(`PNG 만드는 중… ${i + 1}/${deck.cards.length}`);
       zip.file(`card-${pad(i + 1)}-${deck.cards[i].type}.png`, (await cardToPng(i)).split(',')[1], { base64: true });
     }
-    zip.file('deck.json', JSON.stringify(deck, null, 2));
+    zip.file('deck.json', JSON.stringify(clean(deck), null, 2));
     const url = URL.createObjectURL(await zip.generateAsync({ type: 'blob' }));
     download(url, 'card-news.zip');
     setTimeout(() => URL.revokeObjectURL(url), 2000);
@@ -797,14 +902,51 @@ $('#btn-zip').onclick = async () => {
   } catch (err) { toast('zip 저장 실패: ' + err.message); console.error(err); }
 };
 
+/* ---------- 버전 스냅샷: 덱 전체를 브라우저 안에 쌓아 두고 되돌린다 ---------- */
+const snapNow = (opt) => saveVersion(deckName, JSON.stringify(deck), { cards: deck.cards.length, ...opt });
+setInterval(() => { if (verDirty) { verDirty = false; snapNow({ kind: 'auto', label: '자동' }); } }, 3 * 60 * 1000);
+const when = (t) => new Date(t).toLocaleString('sv').slice(5, 16);
+async function showVersions() {
+  const ul = $('#ver-list'), vs = await listVersions(deckName);
+  ul.replaceChildren(...(vs.length ? vs : [null]).map((v) => {
+    const li = document.createElement('li');
+    if (!v) { li.innerHTML = '<span class="hint">아직 저장된 버전이 없어요</span>'; return li; }
+    li.innerHTML = `<span class="vt"><b>${e(v.label || '이름 없음')}</b><small>${when(v.at)} · 카드 ${v.cards}장</small></span><span class="tag">${v.kind === 'auto' ? '자동' : '직접'}</span>`;
+    const mk = (t, fn) => { const b = document.createElement('button'); b.textContent = t; b.onclick = fn; li.append(b); };
+    mk('되돌리기', async () => {
+      if (!confirm('이 버전으로 되돌릴까요? 지금 상태는 "되돌리기 전" 버전으로 남기고, 되돌린 뒤에도 ↶로 취소할 수 있어요.')) return;
+      await snapNow({ kind: 'manual', label: '되돌리기 전' });
+      snap(true);
+      deck = JSON.parse(v.json);
+      sel = Math.max(0, Math.min(sel, deck.cards.length - 1));
+      selKey = null;
+      syncSeg(); renderList(); select(sel, false); persist();
+      $('#dlg-ver').close();
+      toast(`${when(v.at)} 버전으로 되돌렸어요`);
+    });
+    mk('삭제', async () => { await deleteVersion(v.id); showVersions(); });
+    return li;
+  }));
+  if (!$('#dlg-ver').open) $('#dlg-ver').showModal();
+}
+$('#btn-ver').onclick = showVersions;
+$('#btn-ver-close').onclick = () => $('#dlg-ver').close();
+$('#btn-ver-save').onclick = async () => {
+  const l = $('#ver-label').value.trim();
+  await snapNow({ kind: 'manual', label: l || '직접 저장' });
+  verDirty = false;
+  $('#ver-label').value = '';
+  showVersions();
+};
+
 /* ---------- 시작 ---------- */
 (async function init() {
   await loadAssets();
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { /* 저장본이 깨졌으면 샘플로 시작 */ }
-  if (saved?.deck?.cards?.length) { deck = saved.deck; sel = Math.min(saved.sel || 0, deck.cards.length - 1); }
+  const saved = await loadDraft();
+  if (saved) { deck = saved.deck; sel = Math.min(saved.sel || 0, deck.cards.length - 1); orig = saved.orig || null; }
   else deck = await (await fetch('samples/deck.json')).json();
-  deck.style = deck.style === 'a' ? 'a' : 'b';
+  if (!orig || !saved) setOrig(deck); // 기준이 없으면 지금 덱을 기준으로 삼는다
+  deck.style = STYLES.includes(deck.style) ? deck.style : 'b';
   syncSeg();
   fit();
   new ResizeObserver(fit).observe($('.stage'));

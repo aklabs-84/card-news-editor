@@ -4,7 +4,7 @@
   "cards": [
     {
       "type": "hook",
-      "kicker": "🧐 바이브코딩 수업 고민",
+      "kicker": "바이브코딩 수업 고민",
       "title": "\"앱 만들어 줘\"\n하기 *전에*\n먼저 할 일",
       "sub": "입력창부터 채우던 학생들,\n이번엔 종이 대신 이걸 줘 보세요",
       "char": "st5",
@@ -14,7 +14,7 @@
     },
     {
       "type": "shot",
-      "kicker": "🧩 1. 상자 놓기",
+      "kicker": "1. 상자 놓기",
       "title": "화면과 정보를\n*상자*로 놓고",
       "sub": "화면, 데이터, 알림, 역할… 눌러서 올리면 끝",
       "image": "screenshots/crops/canvas.png",
@@ -26,7 +26,7 @@
     },
     {
       "type": "intro",
-      "kicker": "🗺️ 노드 기획 PRO",
+      "kicker": "노드 기획 PRO",
       "title": "내 앱의 *지도*를\n그리는 도구",
       "sub": "화면·데이터·알림을 선으로 이어\n앱을 설계하고 AI 지시문까지 만들어요",
       "image": "screenshots/crops/phone.png",
@@ -51,7 +51,7 @@
     },
     {
       "type": "shot",
-      "kicker": "📱 2. 앱 화면 보기",
+      "kicker": "2. 앱 화면 보기",
       "title": "그린 게 진짜 *앱*\n처럼 보여요",
       "sub": "버튼을 누르면 다음 화면으로, 색 테마도 골라 봐요",
       "image": "screenshots/crops/appview.png",
@@ -63,7 +63,7 @@
     },
     {
       "type": "shot",
-      "kicker": "✅ 3. 점검 + 지시문",
+      "kicker": "3. 점검 + 지시문",
       "title": "빠진 곳은 *점검*,\n끝나면 *지시문*",
       "sub": "왼쪽 점검 탭이 먼저 알려 주고, 오른쪽 지시문은 AI에게 붙여넣기",
       "imgStyle": "margin-top:50px;width:920px;height:600px",
@@ -74,7 +74,7 @@
     },
     {
       "type": "compare",
-      "kicker": "✨ 이렇게 달라져요",
+      "kicker": "이렇게 달라져요",
       "title": "기획 수업,\n*이렇게* 달라져요",
       "rows": [
         {
@@ -97,7 +97,7 @@
     },
     {
       "type": "list",
-      "kicker": "💡 이렇게 써보면 좋아요",
+      "kicker": "이렇게 써보면 좋아요",
       "title": "수업에서\n*이렇게* 써보세요",
       "items": [
         {
@@ -126,17 +126,17 @@
     },
     {
       "type": "cta",
-      "kicker": "🚀 우리 반에서 바로",
+      "kicker": "우리 반에서 바로",
       "title": "이제 직접\n*그려 보세요*",
       "sub": "첫 기획 수업에 바로 써 보세요",
-      "button": "🔍 아크의실험실 검색",
+      "button": "아크의실험실 검색",
       "url": "바이브코딩 페이지에서\n'노드 기획 PRO'를 찾아보세요",
       "char": "st9",
       "charStyle": "width:380px;right:60px;top:700px;transform:rotate(6deg)",
       "brandbox": {
         "name": "AKLABS",
         "ko": "(아크랩스)",
-        "sub": "🧪 아크의실험실 · 📒 클래스로그AI · 팔로우하고 새 앱 먼저 보기"
+        "sub": "아크의실험실 · 클래스로그AI · 팔로우하고 새 앱 먼저 보기"
       }
     }
   ]

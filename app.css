@@ -100,3 +100,28 @@ button:disabled:hover { border-color: var(--line); }
 .menu .pop button:hover { background: var(--bg); }
 .menu .pop hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; }
 @media (max-width: 700px) { .bar { flex-wrap: wrap; } }
+
+/* Claude에게 보내기 — 자동 복사 실패 시 직접 복사 창 */
+.dlg { width: min(720px, 92vw); border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: var(--card); color: inherit; }
+.dlg::backdrop { background: rgba(0,0,0,.4); }
+.dlg textarea { width: 100%; height: 50vh; box-sizing: border-box; font: 12px/1.5 ui-monospace, Menlo, monospace; }
+.memo { width: 100%; box-sizing: border-box; }
+
+/* 스냅 가이드선 · 안전 영역 */
+#safe { position: absolute; border: 1.5px dashed rgba(255, 90, 90, .85); pointer-events: none; z-index: 4; }
+#safe[hidden] { display: none; }
+#guides { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+#guides i { position: absolute; background: #ff3d9a; }
+#guides i.v { width: 1px; top: 0; bottom: 0; }
+#guides i.h { height: 1px; left: 0; right: 0; }
+.safeopt { font-size: 12px; color: var(--sub); display: flex; gap: 4px; align-items: center; }
+
+/* 버전 목록 */
+.verlist { list-style: none; margin: 10px 0; padding: 0; max-height: 50vh; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+.verlist li { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.verlist .vt { flex: 1; min-width: 0; }
+.verlist .vt small { display: block; color: var(--sub); }
+.verlist .tag { font-size: 11px; padding: 1px 6px; border-radius: 9px; background: var(--bg); color: var(--accent); }
+#ver-label { flex: 1; min-width: 0; }
+.stylepick { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub, #6b7280); white-space: nowrap; }
+.stylepick select { font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: inherit; min-width: 150px; }

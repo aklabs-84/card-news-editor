@@ -1,0 +1,212 @@
+/* style f — 스프링 줄노트 (재료: 스프링 공책·하늘색 줄·빨간 여백선·파란 볼펜 손글씨·노란 형광펜) (e 종이 미니멀 바탕 위에 덮어씀) */
+@import url("../../../design/fonts/gowun-batang/font.css");
+@import url("../../../design/fonts/gothic-a1/font.css");
+@import url("../../../design/fonts/nanum-pen/font.css");
+:root{--bg:#F3EFE6;--ink:#2B2622;--sub:#6E655C;--acc:#D9481C;--line:rgba(43,38,34,.22)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+.card{position:relative;width:1080px;height:1350px;overflow:hidden;padding:84px 88px;display:flex;flex-direction:column}
+.orn{position:absolute;inset:0;pointer-events:none;z-index:0}
+.orn i{position:absolute;display:block}
+.top,.head,.items,.rows,.frame,.phone,.stack,.chips,.foot,.brandbox{position:relative;z-index:2}
+.top{display:flex;justify-content:space-between;align-items:center}
+.head{margin-top:64px}
+.kicker:empty,.lead:empty,.foot:empty,.url:empty,.btn:empty{display:none}
+.foot{position:absolute;left:88px;right:88px;bottom:70px}
+.frame,.phone{overflow:hidden}
+.frame img,.phone img{width:100%;height:100%;object-fit:cover;display:block}
+.empty{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:32px;opacity:.5}
+/* 장면별 기본 자리 */
+.s-hook .head{margin-top:auto;margin-bottom:150px}
+.s-shot .frame{margin-top:48px;height:640px}
+.s-shot .chips{margin-top:28px}
+.s-intro .phone{position:absolute;left:88px;bottom:120px;width:430px;height:560px}
+.s-intro .frame{position:absolute;left:88px;right:88px;bottom:120px;height:540px}
+.s-intro .chips{position:absolute;right:88px;bottom:170px;width:420px;flex-direction:column;align-items:flex-end}
+.s-intro .frame ~ .chips{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:18px}
+.stack{display:flex;gap:24px;margin-top:48px;height:640px}
+.stack .frame{flex:1;margin:0;height:100%;position:relative}
+.tag{position:absolute;left:16px;bottom:16px}
+.rows{margin-top:56px;display:flex;flex-direction:column;gap:22px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.row>div{display:flex;align-items:center;gap:18px;font-size:34px;line-height:1.35;padding:30px 30px;min-height:150px}
+.items{margin-top:52px;display:flex;flex-direction:column;gap:22px}
+.item{display:flex;gap:30px;align-items:flex-start}
+.item .t{font-size:40px;line-height:1.3}
+.item .d{font-size:30px;line-height:1.5;margin-top:6px}
+.s-cta .head{margin-top:auto;margin-bottom:auto}
+.btn{display:inline-block;margin-top:52px;font-size:40px;padding:28px 52px}
+.url{margin-top:26px;font-size:30px}
+.brandbox{position:absolute;left:88px;right:88px;bottom:70px;display:flex;flex-direction:column;gap:10px}
+.brandbox .n{white-space:nowrap}
+.brandbox .n{font-size:40px}.brandbox .n small{font-size:28px;margin-left:8px}
+.brandbox .s{font-size:28px}
+.s-cta .foot{display:none}
+.card{background:var(--bg);color:var(--ink);font-family:'Gothic A1',sans-serif;padding:96px 100px}
+.card.dark{background:#2B2622;color:#F3EFE6}
+.card.blue{background:#E9E1D2}
+.paper{inset:0;opacity:.6;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1080' height='1350'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .3  0 0 0 .35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.dark .paper{opacity:.3}
+.ast{right:100px;top:200px;width:90px;height:90px}
+.ast b{position:absolute;left:41px;top:0;width:8px;height:90px;border-radius:4px;background:var(--acc)}
+.ast b:nth-child(2){transform:rotate(30deg)}.ast b:nth-child(3){transform:rotate(60deg)}.ast b:nth-child(4){transform:rotate(90deg)}.ast b:nth-child(5){transform:rotate(120deg)}.ast b:nth-child(6){transform:rotate(150deg)}
+.s-list .ast,.s-compare .ast,.s-shot .ast,.s-intro .ast{width:54px;height:54px;top:96px;right:100px}
+.s-list .ast b,.s-compare .ast b,.s-shot .ast b,.s-intro .ast b{left:24px;width:6px;height:54px}
+.s-list .top,.s-compare .top,.s-shot .top,.s-intro .top{padding-right:80px}
+.top{font-size:24px;color:var(--sub);letter-spacing:.12em}
+.dark .top{color:#B9AFA3}
+.foot{left:100px;right:100px;font-size:26px;color:var(--sub);font-family:'Gowun Batang',serif}
+.kicker{font-size:28px;color:var(--acc);letter-spacing:.08em;margin-bottom:34px;font-weight:700}
+h1{font-family:'Gowun Batang',serif;font-weight:700;font-size:112px;line-height:1.28;letter-spacing:-.02em;word-break:keep-all}
+h2{font-family:'Gowun Batang',serif;font-weight:700;font-size:76px;line-height:1.32;letter-spacing:-.02em;word-break:keep-all}
+.lead{font-size:34px;line-height:1.75;margin-top:34px;color:var(--sub);word-break:keep-all}
+.dark .lead{color:#CFC6BA}
+.hl{color:var(--acc)}
+.kw{box-shadow:inset 0 -.12em 0 var(--acc)}
+.s-hook .head{margin-bottom:170px}
+.frame,.phone{background:#fff;padding:18px;box-shadow:0 2px 0 var(--line),0 26px 50px -20px rgba(43,38,34,.35)}
+.frame img,.phone img{filter:saturate(.9)}
+.phone{border-radius:36px;padding:14px}.phone img{border-radius:24px}
+.chip{font-size:30px;padding:14px 4px;border-bottom:2px solid var(--ink);color:var(--ink);font-family:'Gowun Batang',serif;font-weight:700}
+.chip.y{color:var(--acc);border-color:var(--acc)}
+.s-intro .chips{gap:26px}
+.tag{font-size:22px;background:var(--bg);padding:4px 12px}
+.rows{gap:0;border-top:2px solid var(--ink)}
+.row{gap:0;border-bottom:1px solid var(--line)}
+.row>div{background:none;min-height:140px;padding:28px 10px}
+.row .no{color:var(--sub)}
+.row .ok{font-weight:700;border-left:1px solid var(--line);padding-left:30px}
+.row .ic{flex:none;width:30px;height:2px;background:var(--sub)}
+.row .ok .ic{width:18px;height:18px;border-radius:50%;background:var(--acc)}
+.items{gap:0;border-top:2px solid var(--ink)}
+.item{border-bottom:1px solid var(--line);padding:30px 0}
+.item .ic{flex:none;font-family:'Gowun Batang',serif;font-weight:700;font-size:38px;color:var(--acc);width:70px;padding-top:2px}
+.item .t{font-family:'Gowun Batang',serif;font-weight:700}
+.item .d{color:var(--sub)}
+.btn{background:var(--ink);color:var(--bg);font-weight:700;border-radius:4px}
+.url{color:var(--sub);letter-spacing:.04em}
+.brandbox{left:100px;right:100px;border-top:1px solid var(--line);padding-top:24px}
+.brandbox .n{font-family:'Gowun Batang',serif;font-weight:700}.brandbox .s{color:var(--sub)}
+
+/* ── 2차: 여백 중심 배치 (목록=왼쪽 여백에 번호, 비교=위아래로 마주 보는 두 단락) ── */
+.items{border-top:0;margin-top:60px}
+.item{display:grid;grid-template-columns:90px 1fr;gap:20px;border-bottom:0;padding:0 0 40px}
+.item .ic{font-size:30px;width:auto;padding-top:10px;letter-spacing:.04em}
+.item .ic::after{content:'';display:block;width:34px;height:2px;background:var(--acc);margin-top:14px}
+.item .t{font-size:46px;line-height:1.3;word-break:keep-all}
+.item .d{font-size:30px;line-height:1.6;margin-top:10px;word-break:keep-all}
+.items:has(.item:nth-child(5)) .item{padding-bottom:26px}
+.items:has(.item:nth-child(5)) .item .t{font-size:40px}
+.stack2{border-top:0;margin-top:56px;display:flex;flex-direction:column;gap:0}
+.grp .lab{font-size:26px;letter-spacing:.14em;color:var(--sub);font-weight:700;margin-bottom:18px}
+.grp.ok .lab{color:var(--acc)}
+.grp ul{list-style:none;margin:0;padding:0}
+.grp li{font-size:32px;line-height:1.6;padding:6px 0 6px 40px;position:relative;word-break:keep-all}
+.grp li::before{content:'';position:absolute;left:0;top:30px;width:22px;height:2px;background:currentColor}
+.grp.no li{color:var(--sub)}
+.grp.ok li{font-family:'Gowun Batang',serif;font-weight:700;font-size:36px;color:var(--ink)}
+.grp.ok li::before{background:var(--acc)}
+.mid{display:flex;align-items:center;gap:24px;margin:34px 0}
+.mid::before,.mid::after{content:'';flex:1;height:1px;background:var(--line)}
+.mid i{width:18px;height:18px;border-radius:50%;background:var(--acc)}
+.grp li{font-size:36px;padding:10px 0 10px 40px}.grp li::before{top:38px}
+.grp.ok li{font-size:40px}.mid{margin:50px 0}
+/* 3차: 사진 에세이 — 사진이 있는 카드는 위쪽을 큰 사진으로, 글은 그 아래 종이 위에 */
+.photo{position:relative;z-index:1}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .credit{position:absolute;right:16px;bottom:12px;font-size:17px;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.5);letter-spacing:.02em}
+.has-photo .photo{margin:-96px -100px 0;height:640px;flex:none}
+.has-photo .photo img{filter:saturate(.85) contrast(1.02)}
+.has-photo .photo::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:26px;background:var(--bg);clip-path:polygon(0 60%,8% 30%,17% 55%,29% 25%,41% 60%,52% 35%,64% 62%,77% 28%,88% 55%,100% 35%,100% 100%,0 100%)}
+.has-photo .top{margin-top:34px}
+.has-photo .head{margin-top:28px}
+.has-photo h1{font-size:76px;line-height:1.22}
+.has-photo .lead{margin-top:20px}
+.has-photo .orn .ast{display:none}
+.has-photo.s-cta .photo{height:440px}
+.has-photo.s-cta .head{margin-bottom:auto}
+.has-photo.s-cta .btn{margin-top:36px}
+.has-photo .brandbox{position:relative;left:auto;right:auto;bottom:auto;margin-top:40px}
+/* 4차: 비교·목록 카드 — 띠 대신 제목 옆에 작은 사진 한 장(글 높이는 그대로) */
+.has-photo.s-list .photo,.has-photo.s-compare .photo{position:absolute;margin:0;top:150px;right:100px;width:300px;height:250px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 14px 30px -18px rgba(0,0,0,.35)}
+.has-photo.s-list .photo::after,.has-photo.s-compare .photo::after{display:none}
+.has-photo.s-list .photo .credit,.has-photo.s-compare .photo .credit{font-size:13px;right:10px;bottom:8px}
+.has-photo.s-list .top,.has-photo.s-compare .top{margin-top:0}
+.has-photo.s-list .head,.has-photo.s-compare .head{margin-top:64px}
+.has-photo.s-list .head,.has-photo.s-compare .head{padding-right:330px}
+
+/* ── 시안 ① 스프링 줄노트: 위쪽 스프링·하늘색 줄·빨간 여백선·볼펜 손글씨 제목·노란 형광펜 ── */
+:root{--bg:#FBFAF5;--ink:#26303F;--sub:#5F6878;--acc:#D2372B;--pen:#1E3A8A;--line:rgba(38,48,63,.18)}
+.card,.card.dark,.card.blue{background:var(--bg);color:var(--ink);padding:150px 96px 96px 210px}
+.orn .ast{display:none}
+.orn::before{content:'';position:absolute;left:30px;right:30px;top:0;height:96px;background:radial-gradient(circle at 30px 62px,#2E2C29 0 11px,rgba(0,0,0,.18) 12px 14px,transparent 15px) repeat-x;background-size:60px 96px}
+.orn::after{content:'';position:absolute;left:30px;right:30px;top:-6px;height:74px;background:linear-gradient(90deg,transparent 0 24px,#8C929B 24px 27px,#D5D9DE 27px 31px,#7B818A 31px 36px,transparent 36px) repeat-x;background-size:60px 74px;border-radius:0 0 8px 8px}
+.paper,.dark .paper{top:150px;opacity:1;background:repeating-linear-gradient(180deg,transparent 0 58px,#BBD0E8 58px 60px)}
+.paper::before{content:'';position:absolute;left:162px;top:-150px;bottom:0;width:6px;border-left:2px solid rgba(214,72,72,.55);border-right:2px solid rgba(214,72,72,.55)}
+.top{font-size:24px;color:var(--sub)}
+.dark .top{color:var(--sub)}
+h1,h2{font-family:'Nanum Pen Script',cursive;font-weight:400;color:var(--pen);letter-spacing:0;line-height:1.08}
+h1{font-size:150px}h2{font-size:112px}
+.has-photo h1{font-size:118px;line-height:1.05}
+.kicker{font-family:'Nanum Pen Script',cursive;font-weight:400;font-size:50px;color:var(--acc);letter-spacing:0;margin-bottom:18px}
+.lead,.dark .lead{color:var(--sub)}
+.hl{color:inherit;background:linear-gradient(180deg,transparent 52%,rgba(255,226,64,.85) 52% 92%,transparent 92%);padding:0 .08em}
+.kw{box-shadow:none;text-decoration:underline wavy var(--acc) 3px;text-underline-offset:.18em}
+.foot{left:210px;font-family:'Nanum Pen Script',cursive;font-size:38px;color:var(--sub)}
+/* 목록: 빨간 펜 동그라미 번호 */
+.item .ic{font-family:'Nanum Pen Script',cursive;font-weight:400;font-size:52px;color:var(--acc);width:64px;height:64px;padding:0;display:flex;align-items:center;justify-content:center;border:3px solid var(--acc);border-radius:50% 46% 52% 48%;transform:rotate(-6deg)}
+.item .ic::after{display:none}
+.item{grid-template-columns:64px 1fr;gap:30px}
+.item .t{font-family:'Gothic A1',sans-serif;font-weight:800;font-size:42px}
+.items:has(.item:nth-child(5)) .item .t{font-size:38px}
+/* 비교: 채점처럼 — 아쉬운 쪽은 회색 빗금, 좋은 쪽은 빨간 동그라미 */
+.grp .lab{font-family:'Nanum Pen Script',cursive;font-size:46px;letter-spacing:0;font-weight:400}
+.grp.no li{text-decoration:line-through 2px rgba(95,104,120,.55)}
+.grp.no li::before{width:24px;height:3px;transform:rotate(-30deg);top:34px}
+.grp.ok li{font-family:'Gothic A1',sans-serif;font-weight:800;font-size:38px}
+.grp.ok li::before{width:22px;height:22px;background:none;border:3px solid var(--acc);border-radius:50%;top:22px}
+.mid::before,.mid::after{background:rgba(38,48,63,.35);height:2px}
+.mid i{background:none;width:auto;height:auto;font-style:normal}
+.mid i::before{content:'';display:block;width:28px;height:28px;border-right:4px solid var(--acc);border-bottom:4px solid var(--acc);transform:rotate(45deg) translate(-4px,-4px)}
+/* 사진: 종이 클립으로 끼운 인화 사진 */
+.photo{background:#fff;padding:14px;box-shadow:0 2px 0 rgba(0,0,0,.06),0 18px 30px -18px rgba(0,0,0,.45);overflow:visible}
+.photo img{height:100%}
+.has-photo .photo::after{display:none}
+.photo::before{content:'';position:absolute;z-index:3;top:-38px;left:46px;width:30px;height:104px;border:5px solid #8C929B;border-radius:18px;transform:rotate(8deg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.has-photo .top{order:-1;margin-top:0}
+.has-photo .photo{margin:36px 0 0;height:560px;transform:rotate(-1.6deg)}
+.has-photo .photo .credit{right:24px;bottom:22px}
+.has-photo .head{margin-top:40px}
+.has-photo.s-cta .photo{height:420px}
+.has-photo.s-list .photo,.has-photo.s-compare .photo{top:150px;right:90px;width:300px;height:250px;transform:rotate(3deg);padding:10px}
+.has-photo.s-list .photo::before,.has-photo.s-compare .photo::before{left:30px;height:84px;top:-30px}
+.has-photo.s-list .head,.has-photo.s-compare .head{padding-right:300px;margin-top:40px}
+.btn{background:var(--pen);color:#fff}
+.brandbox{left:210px}
+/* 넘침 조정 */
+h2{font-size:96px;line-height:1.04}
+.has-photo h1{font-size:104px}
+.has-photo .photo{height:470px}
+.has-photo.s-list .photo,.has-photo.s-compare .photo{top:215px;width:280px;height:230px}
+.stack2{margin-top:40px}.grp .lab{margin-bottom:6px}
+.grp li{font-size:32px;padding:6px 0 6px 40px}.grp.ok li{font-size:34px}
+.grp li::before{top:30px}.grp.ok li::before{top:18px}
+.mid{margin:22px 0}
+.items{margin-top:44px}
+.items:has(.item:nth-child(5)) .item{padding-bottom:18px}
+.items:has(.item:nth-child(5)) .item .d{margin-top:4px;font-size:28px}
+.has-photo.s-list .head,.has-photo.s-compare .head{padding-right:330px}
+/* 마무리 카드: 아래 AKLABS 이름표가 잘리지 않게 사진을 줄이고 간격을 조인다 */
+.has-photo.s-cta .photo{height:330px}
+.has-photo.s-cta .head{margin-top:28px}
+.has-photo.s-cta .btn{margin-top:24px}
+.has-photo.s-cta .brandbox{margin-top:24px}
+
+/* AI 그림: 스타일 재료로 그린 손그림 (표지 아래쪽·마지막 장 오른쪽 위) */
+.ai-doodle{display:none;color:var(--ink)}
+.ai-doodle svg{width:100%;height:100%;display:block;overflow:visible}
+.s-hook .ai-doodle{display:block;right:70px;top:158px;width:370px;height:247px;transform:rotate(-2deg)}
+.s-cta .ai-doodle{display:block;right:86px;top:150px;width:380px;height:253px;transform:rotate(-2deg)}
+.s-hook .orn .ast,.s-cta .orn .ast{display:none}
+.has-photo .orn .ai-doodle{display:none}

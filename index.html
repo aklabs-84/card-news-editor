@@ -9,10 +9,7 @@
 <body>
 <header class="bar">
   <strong class="logo">🦈 카드뉴스 편집기</strong>
-  <div class="seg" role="radiogroup" aria-label="카드 스타일">
-    <button data-style="b" role="radio">스타일 B · 캐릭터</button>
-    <button data-style="a" role="radio">스타일 A · 클린</button>
-  </div>
+  <label class="stylepick">스타일 <select id="style-sel" aria-label="카드 스타일" title="같은 내용을 다른 모양으로 바꿔요"></select></label>
   <div class="seg" aria-label="되돌리기">
     <button id="btn-undo" class="ico" title="되돌리기 (Ctrl/⌘+Z)" aria-label="되돌리기">↶</button>
     <button id="btn-redo" class="ico" title="다시 실행 (Ctrl/⌘+Shift+Z)" aria-label="다시 실행">↷</button>
@@ -30,6 +27,8 @@
     </div>
   </details>
   <button id="btn-fsave" class="primary" hidden disabled title="deck.json과 out/ PNG를 그 폴더에 저장해요">폴더에 저장</button>
+  <button id="btn-ver" title="저장해 둔 버전으로 되돌려요 (이 브라우저 안에만 저장)">버전</button> <span id="autosv" class="hint"></span>
+  <button id="btn-send" class="primary" title="수정한 내용을 Claude Code에 붙여 넣을 지시문으로 복사해요">Claude에게 보내기</button>
   <details class="menu primary">
     <summary>내보내기</summary>
     <div class="pop">
@@ -44,15 +43,27 @@
 <main class="app">
   <aside class="list" id="list" aria-label="카드 목록"></aside>
   <section class="stage">
-    <div class="viewport" id="viewport"><iframe id="preview" title="카드 미리보기"></iframe></div>
+    <div class="viewport" id="viewport"><iframe id="preview" title="카드 미리보기"></iframe><div id="safe" hidden></div><div id="guides"></div></div>
     <div id="selbox" hidden>
       <i class="h" data-h="nw"></i><i class="h" data-h="ne"></i><i class="h" data-h="sw"></i><i class="h" data-h="se"></i>
       <i class="rot" data-h="rot" title="돌리기 (Shift: 15° 단위)"></i>
     </div>
-    <p class="hint">눌러서 고르기 · 끌어서 옮기기 · 모서리=크기 · 위쪽 동그라미=회전 · 글자는 더블클릭해서 고치기 · 방향키로 1px(Shift 10px) · Delete로 지우기 (카드 밖으로는 안 나가요)</p>
+    <label class="safeopt"><input type="checkbox" id="chk-safe"> 안전 영역 보기 (가장자리 80px)</label>
+    <p class="hint">눌러서 고르기 · 끌어서 옮기기 · 모서리=크기 · 위쪽 동그라미=회전 · 글자는 더블클릭해서 고치기 · 방향키로 1px(Shift 10px) · Delete로 지우기 (카드 밖으로는 안 나가요) · 끌 때 가운데·안전선·다른 요소에 달라붙어요 (Alt를 누르면 해제)</p>
   </section>
   <aside class="panel" id="panel" aria-label="편집 패널"></aside>
 </main>
+<dialog id="dlg-ver" class="dlg">
+  <p><strong>저장된 버전</strong> <span class="hint">이 브라우저 안에만 저장돼요 · 고친 내용이 있으면 3분마다 자동으로 쌓여요</span></p>
+  <div class="toolrow"><input id="ver-label" type="text" placeholder="이름(선택) 예: 발표 전 최종" aria-label="버전 이름"><button id="btn-ver-save" class="primary">지금 버전 저장</button></div>
+  <ul id="ver-list" class="verlist"></ul>
+  <div class="toolrow"><button id="btn-ver-close">닫기</button></div>
+</dialog>
+<dialog id="dlg-copy" class="dlg">
+  <p><strong>자동 복사에 실패했어요.</strong> 아래 글을 전체 선택해서 복사한 뒤 Claude Code에 붙여 넣으세요.</p>
+  <textarea id="copy-text" readonly aria-label="Claude에게 보낼 지시문"></textarea>
+  <div class="toolrow"><button id="btn-copy-close">닫기</button></div>
+</dialog>
 <div id="toast" role="status"></div>
 <script type="module" src="js/app.js"></script>
 </body>
